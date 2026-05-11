@@ -1,9 +1,9 @@
-import { products } from "../component/data";
-import ErrorPage from "../error/page";
+
+
 import ProductCard from "../productCard/page";
 async function Product(){
 
-  try{
+
 
     const res=await fetch("https://fakestoreapi.com/products")
       
@@ -28,14 +28,7 @@ async function Product(){
       </div>
     );
   }
-  catch(e){
-return(<>
-<div>
-  <ErrorPage/>
-</div>
-</>)
-  }
-}
+  
 export default Product
 
 
