@@ -1,37 +1,34 @@
 'use client';
 
-import { useEffect, useState , use } from 'react';
+import { useEffect, useState ,use } from 'react';
 import UserCart from '@/app/store/store';
 import Link from 'next/link';
 
 export default function Page({ params }) {
+const resolvedParams = use(params);
+const id = resolvedParams.id;
+const [product, setProduct] = useState(null);
+const addToCart = UserCart((state) => state.addToCart);
+useEffect(() => {
+  async function fetchProduct() {
+    try {
+      const res = await fetch(
+        `https://fakestoreapi.com/products/${id}`
+      );
+      
+      if (!res.ok) throw new Error('Network response was not ok');
+      
+      const data = await res.json();
+      setProduct(data);
+    } catch (error) {
+      console.error('Failed to fetch product:', error);
+    } 
+  }
 
-  const { id } = use(params);
-
-  const addToCart = UserCart((state) => state.addToCart);
-
-  const [product, setProduct] = useState(null);
-
-  useEffect(() => {
-    async function fetchProduct() {
-      try {
-        const res = await fetch(
-          `https://fakestoreapi.com/products/${id}`
-        );
-
-        const data = await res.json();
-
-        setProduct(data);
-
-      } catch (error) {
-        console.error('Failed to fetch product:', error);
-      }
-    }
-
-    if (id) {
-      fetchProduct();
-    }
-  }, [id]);
+  if (id) {
+    fetchProduct();
+  }
+}, [id]);
 
   if (!product) {
     return (
@@ -46,7 +43,7 @@ export default function Page({ params }) {
 
       <div className="flex flex-col md:flex-row gap-8 bg-gray-200 p-6 rounded-xl shadow-lg max-w-4xl">
 
-        {/* Product Image */}
+     
         <div className="flex justify-center items-center w-full md:w-1/2">
           <img
             src={product.image}
@@ -55,7 +52,7 @@ export default function Page({ params }) {
           />
         </div>
 
-        {/* Product Details */}
+  
         <div className="flex flex-col justify-center w-full md:w-1/2">
 
           <h1 className="text-2xl font-bold text-gray-800">
@@ -72,18 +69,18 @@ export default function Page({ params }) {
 
           <div className="flex gap-4 mt-6">
 
+
+            <Link href="/cart">
             <button
               onClick={() => addToCart(product)}
               className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg"
             >
               Add To Cart
             </button>
-
-            <Link href="/cart">
+            </Link>
               <button className="bg-orange-500 hover:bg-orange-600 text-white px-5 py-2 rounded-lg">
                 Go To Cart
               </button>
-            </Link>
 
           </div>
         </div>
