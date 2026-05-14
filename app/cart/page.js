@@ -1,6 +1,7 @@
 'use client';
 
-import UserCart from '../store/store';
+
+import UserCart from '@/app/store/store';
 import { useRouter } from 'next/navigation';
 
 export default function Cartpage(){

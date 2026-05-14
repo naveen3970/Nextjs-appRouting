@@ -1,14 +1,17 @@
 'use client';
 
 import { useEffect, useState ,use } from 'react';
+import { useRouter } from 'next/navigation';
 import UserCart from '@/app/store/store';
 import Link from 'next/link';
-
+import { useSession } from "next-auth/react";
 export default function Page({ params }) {
+  const router=useRouter()
 const resolvedParams = use(params);
 const id = resolvedParams.id;
 const [product, setProduct] = useState(null);
 const addToCart = UserCart((state) => state.addToCart);
+  const { data: session } = useSession();
 useEffect(() => {
   async function fetchProduct() {
     try {
@@ -29,6 +32,16 @@ useEffect(() => {
     fetchProduct();
   }
 }, [id]);
+
+ const AddToCart = () => {
+  if (!session) {
+    router.push("/login");
+    return;
+  }
+  addToCart(product);
+  alert("Added To Cart");
+  
+};
 
   if (!product) {
     return (
@@ -70,14 +83,14 @@ useEffect(() => {
           <div className="flex gap-4 mt-6">
 
 
-            <Link href="/cart">
+      
             <button
-              onClick={() => addToCart(product)}
+              onClick={AddToCart}
               className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg"
             >
               Add To Cart
             </button>
-            </Link>
+          
               <button className="bg-orange-500 hover:bg-orange-600 text-white px-5 py-2 rounded-lg">
                 Go To Cart
               </button>
@@ -88,11 +101,6 @@ useEffect(() => {
     </div>
   );
 }
-
-
-
-
-
 
 
 

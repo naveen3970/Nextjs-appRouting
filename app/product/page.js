@@ -5,7 +5,7 @@ async function Product(){
 
 
 
-    const res=await fetch("http://localhost:3000/api/data")
+    const res=await fetch("http://localhost:3000/ApiGeneration/data")
       
     
   

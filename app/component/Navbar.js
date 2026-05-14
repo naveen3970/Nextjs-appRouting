@@ -1,20 +1,30 @@
 'use client'
 import Link from "next/link"
-import UserCart from "../store/store";
+import { useSession, signOut } from "next-auth/react";
+// import UserCart from "../store/store";
+import UserCart from "@/app/store/store";
 import { useState } from 'react'
 import { usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 function Navbar() {
-
+const { data: session } = useSession();
     const cartCount = UserCart((state) => state.cartItems);
     const pathname = usePathname();
     if (cartCount.length < 0) return 
     const [isOpen, setIsOpen] = useState(false);
-
+    const [isLoggedIn, setisLoggedIn] = useState(true);
+    const router=useRouter()
+const handleLogout=()=>{
+   
+    
+    signOut({ callbackUrl: '/login' });
+    setisLoggedIn(!isLoggedIn)
+}
     return (<>
-        <nav className="bg-blue-200 shadow-md p-4 border-b border-default sticky w-full top-0 z-9999999">
+        <nav className="bg-blue-300 shadow-md p-4 border-b border-default sticky w-full top-0 z-9999999">
             <div className="flex justify-between items-center">
                 <div className="font-bold text-xl">
-                    App Routing Demo
+                     {session?.user?.name}
                 </div>
                 <div className="md:hidden">
                     <button onClick={() => setIsOpen(!isOpen)} className="text-gray-700 focus:outline-none">
@@ -30,14 +40,9 @@ function Navbar() {
                 <div className={`flex-col md:flex md:flex-row md:items-center md:gap-4 text-gray-700 
           ${isOpen ? "flex absolute top-16 left-0 w-full bg-blue-400 p-4 border-b" : "hidden"}`}>
 
+                    
                     <Link
                         href="/"
-                        className={pathname === '/' ? 'text-blue-600 font-bold' : 'text-gray-500'}
-                    >
-                        Home
-                    </Link>
-                    <Link
-                        href="/dashboard"
                         className={pathname === '/dashboard' ? 'text-blue-600 font-bold' : 'text-gray-500'}
                     >
                         dashboard
@@ -48,6 +53,13 @@ function Navbar() {
                     >
                         product
                     </Link>
+      
+        {isLoggedIn ? (
+      <button onClick={handleLogout} >Logout</button>
+    ) : (
+      <button onClick={()=>router.push("/login")}>Login</button>
+    )}
+     
                     <Link
                         href="/cart"
                         className={pathname === '/cart' ? 'text-blue-600 font-bold' : 'text-gray-500'}
