@@ -1,9 +1,11 @@
 import { auth } from "@/auth";
 
+
 export default async function Dashboard() {
   const session = await auth();
 
   if (!session) {
+    
     return (<>
     <div className="text-4xl font-extrabold tracking-tight text-[#91C6BC] sm:text-5xl md:text-4xl lg:text-5xl xl:text-6xl text-center">Welcome to Lingopolo <div></div></div>
     <section className="px-2 py-32 bg-white md:px-0">

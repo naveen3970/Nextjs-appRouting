@@ -1,20 +1,32 @@
 import { create } from 'zustand';
-const savedAuth = JSON.parse(localStorage.getItem('auth'));
-const useAuthStore = create((set) => ({
-  isAuthenticated: savedAuth?.isAuthenticated || false,
-  user: savedAuth?.user || null,
-  loginSuccess: (userData) => {
-    const newState = { isAuthenticated: true, user: userData };
-    localStorage.setItem('currentUser', JSON.stringify(userData));
-    localStorage.setItem('auth', JSON.stringify(newState));
-    set(newState);
-  },
+import { persist } from 'zustand/middleware';
 
-  logout: () => {
-    localStorage.removeItem('currentUser');
-    localStorage.removeItem('auth');
-    set({ isAuthenticated: false, user: null });
-  },
-}));
+export const useCartStore = create()(
+  persist(
+    (set, get) => ({
 
-export default useAuthStore;
+      userCarts: {},
+
+      storedItems: (userId, product) => {
+        if (!userId) return;
+        
+        set((state) => {
+          const currentUserCart = state.userCarts[userId] || [];
+          return {
+            userCarts: {
+              ...state.userCarts,
+              [userId]: [...currentUserCart, product],
+            },
+          };
+        });
+      },
+      getCartItems: (userId) => {
+        const state = get();
+        return userId ? state.userCarts[userId] || [] : [];
+      },
+    }),
+    {
+      name: 'multi-user-cart-storage', 
+    }
+  )
+);

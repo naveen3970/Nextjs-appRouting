@@ -1,54 +1,57 @@
 'use client';
 
-
+import { useSession } from 'next-auth/react';
 import UserCart from '@/app/store/store';
 import { useRouter } from 'next/navigation';
 
-export default function Cartpage(){
-  
-    const cartItems = UserCart((state) => state.cartItems);
-    const addToCart = UserCart((state) => state.addToCart);
-    const clearCart = UserCart((state) => state.clearCart);
-const updateQuantity=UserCart((state)=>state.updateQuantity)
-const removeFromCart=UserCart((state)=>state.removeFromCart)
+export default function Cartpage() {
+  const { data: session } = useSession();
+  const userid=UserCart((state)=>state.cartItems.id)
+  const cartItems = UserCart((state) => state.cartItems);
+  const addToCart = UserCart((state) => state.addToCart);
+  const clearCart = UserCart((state) => state.clearCart);
+  const updateQuantity = UserCart((state) => state.updateQuantity)
+  const removeFromCart = UserCart((state) => state.removeFromCart)
   const total = cartItems.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0
   );
-const handleDelete=(item)=>{
- removeFromCart(item)
- handleCheckout()
-}
+  const handleDelete = (item) => {
+    removeFromCart(item)
+    handleCheckout()
+  }
   const handleCheckout = async () => {
-    const response = await fetch("http://localhost:3000/api/cart", {
+    const response = await fetch("http://localhost:3000/ApiGeneration/cart", {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ items: cartItems }),
     });
 
     if (response.ok) {
-     
+
       alert('Order successful!');
     }
   };
 
 
-const handleClear=()=>{
- handleCheckout()
- clearCart()
-}
-  
+  const handleClear = () => {
+    handleCheckout()
+    clearCart()
+    console.log(session.user.id);
+    
+  }
 
 
-  
-  if (cartItems.length === 0) return (
-  <div className="flex items-center justify-between bg-white shadow p-4 rounded-lg">
-  <div className="text-center text-gray-500 mt-10">
-            No items in the Cart
-          </div>
-          </div>
-          )
-const router=useRouter()
+
+
+  if (!session || cartItems.length === 0) return (
+    <div className="flex items-center justify-between bg-white shadow p-4 rounded-lg">
+      <div className="text-center text-gray-500 mt-10">
+        No items in the Cart
+      </div>
+    </div>
+  )
+  const router = useRouter()
   return (<>
 
     <div className="flex justify-center items-center h-[92vh] ">
@@ -61,17 +64,17 @@ const router=useRouter()
           onClick={() => router.push("/dashboard")}
           className="bg-blue-400 mb-4 px-4 py-2 border rounded hover:bg-blue-400 text-white"
         >
-          Back
+          Back 
         </button>
 
         <h2 className="text-2xl font-bold mb-4">Your Cart</h2>
 
         {cartItems.length === 0 ? (
-          
+
           <div className="text-center text-gray-500 mt-10 ">
             No items in the Cart
           </div>
-          
+
         ) : (
           <>
 
@@ -80,7 +83,7 @@ const router=useRouter()
                 <div
                   key={item.id}
                   className="flex items-center justify-evenly bg-white shadow-lg shadow-blue-400 p-4 rounded-lg gap-5"
-                  >
+                >
 
                   <div className="flex items-center gap-4">
                     <img
@@ -90,7 +93,7 @@ const router=useRouter()
                     />
 
                     <div className='gap-2'>
-                      
+
                       <h3 className="font-semibold">{item.name}</h3>
                       <p className="text-sm text-gray-500">
                         ${item.price} x {item.quantity}
@@ -128,14 +131,14 @@ const router=useRouter()
                   >
                     Remove
                   </button>
-                   <button
-                    onClick={()=>handleDelete(item)}
+                  <button
+                    onClick={() => handleDelete(item)}
                     className="bg-blue-500 text-white px-6 py-2 rounded hover:bg-blue-700"
                   >
                     Buy
                   </button>
                 </div>
-                
+
               ))}
             </div>
 
@@ -144,10 +147,13 @@ const router=useRouter()
               <h3 className="text-lg font-semibold">
                 Total: ${total.toFixed(2)}
               </h3>
-
+<div className="font-bold text-xl">
+                     {session?.user?.name}
+                     
+                </div>
               <button
                 onClick={handleClear}
-                    className="bg-blue-500 text-white px-6 py-2 rounded hover:bg-blue-700"
+                className="bg-blue-500 text-white px-6 py-2 rounded hover:bg-blue-700"
               >
                 Buy All
               </button>
