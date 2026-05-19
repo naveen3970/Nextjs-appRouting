@@ -4,7 +4,10 @@ import Navbar from "./component/Navbar";
 import "./globals.css";
 import { usePathname } from 'next/navigation';
 import Providers from "@/Providers";
-export default function RootLayout({ children }) {
+interface LayoutProps {
+  children: React.ReactNode;
+}
+export default function RootLayout({ children }:LayoutProps) {
   const pathname = usePathname();
   const isLoginPage = pathname === '/login';
   
@@ -21,3 +24,4 @@ export default function RootLayout({ children }) {
     </html>
   )
 }
+

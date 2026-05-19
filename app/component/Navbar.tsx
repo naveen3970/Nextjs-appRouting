@@ -1,11 +1,15 @@
 'use client'
+
 import Link from "next/link"
 import { useSession, signOut } from "next-auth/react";
 // import UserCart from "../store/store";
-import UserCart from "@/app/store/store";
+// import UserCart from "@/app/store/store";
+import UserCart from "../store/store";
 import { useState } from 'react'
 import { usePathname } from "next/navigation";
 import { useRouter } from "next/navigation";
+
+
 function Navbar() {
 const { data: session } = useSession();
     const cartCount = UserCart((state) => state.cartItems);
@@ -20,9 +24,9 @@ const handleLogout=()=>{
     signOut({ callbackUrl: '/' });
     setisLoggedIn(!isLoggedIn)
 }
- const cancel = () => {
-    setOpen(false)
-  }
+//  const cancel = () => {
+//     setOpen(false)
+//   }
 const [open, setOpen] = useState(false);
 
   const handleClickOpen = () => {
@@ -91,11 +95,11 @@ const [open, setOpen] = useState(false);
     <img src="https://static.vecteezy.com/system/resources/thumbnails/032/176/191/small_2x/business-avatar-profile-black-icon-man-of-user-symbol-in-trendy-flat-style-isolated-on-male-profile-people-diverse-face-for-social-network-or-web-vector.jpg" className="w-[41px] h-[41px] rounded-[26px]"/>
          </button>            
                 
-  {open && 
+  {/* {open && 
               <div className="absolute right-0 z-10  w-48 rounded-md  shadow-2xl ">
 
 
-                <div className="bg-yellow-300 ">{session.user.name}
+                <div className="bg-yellow-300 ">{session?.user?.name}
 
                   <button command="show-modal" commandfor="dialog" className=" px-2.5 py-1.5 text-sm font-semibold text-red-600 hover:text-red-900 bg-yellow-300">Sign out</button>
                 </div>
@@ -131,7 +135,7 @@ const [open, setOpen] = useState(false);
                 </el-dialog>
 
               </div>
-              }
+              } */}
 
                 </div>
             </div>

@@ -1,32 +1,60 @@
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+"use client";
 
-export const useCartStore = create()(
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+const useCartStore = create(
   persist(
     (set, get) => ({
+      carts: {},
 
-      userCarts: {},
+      addItem: (userEmail, item) => {
+        const carts = get().carts;
 
-      storedItems: (userId, product) => {
-        if (!userId) return;
-        
-        set((state) => {
-          const currentUserCart = state.userCarts[userId] || [];
-          return {
-            userCarts: {
-              ...state.userCarts,
-              [userId]: [...currentUserCart, product],
-            },
-          };
+        const userCart = carts[userEmail] || [];
+
+        set({
+          carts: {
+            ...carts,
+            [userEmail]: [...userCart, item],
+          },
         });
       },
-      getCartItems: (userId) => {
-        const state = get();
-        return userId ? state.userCarts[userId] || [] : [];
+
+      removeItem: (userEmail, id) => {
+        const carts = get().carts;
+
+        const updatedCart = (carts[userEmail] || []).filter(
+          (item) => item.id !== id
+        );
+
+        set({
+          carts: {
+            ...carts,
+            [userEmail]: updatedCart,
+          },
+        });
+      },
+
+      getCart: (userEmail) => {
+        return get().carts[userEmail] || [];
+      },
+
+      clearCart: (userEmail) => {
+        const carts = get().carts;
+
+        set({
+          carts: {
+            ...carts,
+            [userEmail]: [],
+          },
+        });
       },
     }),
     {
-      name: 'multi-user-cart-storage', 
+      name: "multi-user-cart",
     }
   )
 );
+
+export default useCartStore;

@@ -1,5 +1,17 @@
 import Link from "next/link";
-function ProductCard({ data }) {
+interface Productitem {
+  id: string | number;
+  image: string;
+  title: string;
+  description:string;
+  price:number;
+}
+interface ProductCardProps {
+  data: Productitem;
+}
+
+
+function ProductCard({ data }:ProductCardProps) {
   return (
 
     <div className="shadow-lg rounded-lg p-2 shadow-blue-400 w-[210px] ">

@@ -4,14 +4,35 @@ import { useEffect, useState ,use } from 'react';
 import { useRouter } from 'next/navigation';
 import UserCart from '@/app/store/store';
 import { useSession } from "next-auth/react";
-export default function Page({ params }) {
+
+interface ProductType {
+  id: number;
+  title: string;
+  price: number;
+  description: string;
+  category: string;
+  image: string;
+  rating: {
+    rate: number;
+    count: number;
+  };
+}
+interface CartProps {
+  id: string | string[] | undefined;
+  session: any;
+  userId: string;
+  addToCart: (product: ProductType) => void;
+}
+
+
+
+
+
+
+export default function Page({ id, session, userId, addToCart }: CartProps) {
   const router=useRouter()
-const resolvedParams = use(params);
-const id = resolvedParams.id;
-const [product, setProduct] = useState(null);
-const addToCart = UserCart((state) => state.addToCart);
-  const { data: session } = useSession();
-    const userId = session?.user?.id;
+const [product, setProduct] = useState<ProductType | null>(null);
+
 
   const storedData = UserCart((state) => state.storedItems);
 useEffect(() => {
@@ -40,7 +61,9 @@ useEffect(() => {
     router.push("/login");
     return;
   }
+
   addToCart(product);
+
   storedData(userId, product);
   alert("Added To Cart");
    router.push("/cart");
@@ -104,7 +127,6 @@ useEffect(() => {
     </div>
   );
 }
-
 
 
 
