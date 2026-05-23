@@ -34,3 +34,33 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+
+
+
+// ============================================================
+// USAGE EXAMPLES (copy these into your components)
+// ============================================================
+
+// In a component file:
+// import useStore from "@/store/store";
+//
+// Cart actions:
+// const cartItems = useStore((state) => state.getCartItems(userId));
+// const addToCart = useStore((state) => state.addToCart);
+// const removeFromCart = useStore((state) => state.removeFromCart);
+// const updateQuantity = useStore((state) => state.updateQuantity);
+// const clearCart = useStore((state) => state.clearCart);
+// const cartTotal = useStore((state) => state.getCartTotal(userId));
+// const cartCount = useStore((state) => state.getCartCount(userId));
+//
+// Order actions:
+// const orders = useStore((state) => state.getOrders(userId));
+// const placeOrder = useStore((state) => state.placeOrder);
+//
+// Filter actions:
+// const filters = useStore((state) => state.filters);
+// const setSearchQuery = useStore((state) => state.setSearchQuery);
+// const setCategory = useStore((state) => state.setCategory);
+// const setPriceRange = useStore((state) => state.setPriceRange);
+// const resetFilters = useStore((state) => state.resetFilters);

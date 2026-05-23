@@ -1,168 +1,223 @@
-'use client';
+"use client";
 
-import { useSession } from 'next-auth/react';
-import UserCart from '@/app/store/store';
-import { useRouter } from 'next/navigation';
+import { useMemo } from "react";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import useStore from "@/store/store";
 
-export default function Cartpage() {
+export default function CartPage() {
   const { data: session } = useSession();
-  const userid=UserCart((state)=>state.cartItems.id)
-  const cartItems = UserCart((state) => state.cartItems);
-  const addToCart = UserCart((state) => state.addToCart);
-  const clearCart = UserCart((state) => state.clearCart);
-  const updateQuantity = UserCart((state) => state.updateQuantity)
-  const removeFromCart = UserCart((state) => state.removeFromCart)
-  const total = cartItems.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
-  );
-  const handleDelete = (item) => {
-    removeFromCart(item)
-    handleCheckout()
-  }
-  const handleCheckout = async () => {
-    const response = await fetch("http://localhost:3000/ApiGeneration/cart", {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items: cartItems }),
-    });
+  const router = useRouter();
 
-    if (response.ok) {
+  const userId = useMemo(()=>{
+  return (session?.user )?.id?.toString() || session?.user?.email || "";
+  },[])
 
-      alert('Order successful!');
+  const cartItems = useStore((state) => state.getCartItems(userId));
+  const addToCart = useStore((state) => state.addToCart);
+  const removeFromCart = useStore((state) => state.removeFromCart);
+  const updateQuantity = useStore((state) => state.updateQuantity);
+  const clearCart = useStore((state) => state.clearCart);
+  const cartTotal = useStore((state) => state.getCartTotal(userId));
+
+  const placeOrder = useStore((state) => state.placeOrder);
+
+  const handleBuyItem = async (item) => {
+    try {
+
+      const response = await fetch("/ApiGeneration/cart", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: [item] }),
+      });
+
+      if (response.ok) {
+
+        placeOrder(userId, [item], item.price * item.quantity);
+    
+        removeFromCart(userId, item.id);
+        alert(` Order placed for ${item.name}!`);
+       
+      } else {
+        alert("Order failed. Please try again.");
+      }
+    } catch (err) {
+      console.error("Buy item error:", err);
+      alert("Something went wrong. Please try again.");
     }
   };
 
+  const handleBuyAll = async () => {
+    if (cartItems.length === 0) return;
 
-  const handleClear = () => {
-    handleCheckout()
-    clearCart()
-    console.log(session.user.id);
+    try {
+      const response = await fetch("/ApiGeneration/cart", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: cartItems }),
+      });
+
+      if (response.ok) {
+
+        placeOrder(userId, cartItems, cartTotal);
+
+        clearCart(userId);
+        alert(" Order placed successfully!");
     
+      } else {
+        alert("Checkout failed. Please try again.");
+      }
+    } catch (err) {
+      console.error("Checkout error:", err);
+      alert("Something went wrong. Please try again.");
+    }
+  };
+  if (!session) {
+    return (
+      <div className="flex flex-col items-center justify-center h-[80vh] gap-4">
+        <p className="text-xl text-gray-500">Please log in to view your cart</p>
+        <button
+          onClick={() => router.push("/login")}
+          className="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600"
+        >
+          Go to Login
+        </button>
+      </div>
+    );
   }
 
-
-
-
-  if (!session || cartItems.length === 0) return (
-    <div className="flex items-center justify-between bg-white shadow p-4 rounded-lg">
-      <div className="text-center text-gray-500 mt-10">
-        No items in the Cart
-      </div>
-    </div>
-  )
-  const router = useRouter()
-  return (<>
-
-    <div className="flex justify-center items-center h-[92vh] ">
-
-
-      <div className="w-full max-w-sm sm:max-w-md md:max-w-lg p-6 rounded-lg bg-white">
-
-
+  if (cartItems.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center h-[80vh] gap-4">
+        <span className="text-6xl">
+              <svg width="40px" height="40px" viewBox="0 0 1024 1024" fill="#000000" className="icon" version="1.1" xmlns="http://www.w3.org/2000/svg">
+                                <g id="SVGRepo_bgCarrier" strokeWidth="0"></g><g id="SVGRepo_tracerCarrier" strokeLinecap="round" strokeLinejoin="round"></g>
+                                <g id="SVGRepo_iconCarrier"><path d="M343.376 717.726a7.984 7.984 0 0 1-7.966-7.388 7.99 7.99 0 0 1 7.374-8.576L945 656.472l61.52-384.42H224.056c-4.422 0-8-3.576-8-7.998a7.994 7.994 0 0 1 8-7.998h791.836a8.01 8.01 0 0 1 7.904 9.264l-63.986 399.918a8.022 8.022 0 0 1-7.312 6.716l-608.514 45.756c-0.202 0.016-0.406 0.016-0.608 0.016zM312.03 719.96a7.988 7.988 0 0 1-7.716-5.922L128.35 58.168a7.99 7.99 0 0 1 5.654-9.794c4.266-1.124 8.654 1.376 9.794 5.654l175.962 655.874a7.994 7.994 0 0 1-5.654 9.794 7.988 7.988 0 0 1-2.076 0.264z" fill=""></path><path d="M343.382 717.758a7.992 7.992 0 0 1-7.716-5.92L151.078 26.182a8 8 0 0 1 15.45-4.154l184.586 685.654a8.012 8.012 0 0 1-5.646 9.81 7.97 7.97 0 0 1-2.086 0.266zM136.074 64.096H24.098a7.992 7.992 0 0 1-7.998-7.998 7.994 7.994 0 0 1 7.998-7.998h111.976a7.994 7.994 0 0 1 7.998 7.998 7.994 7.994 0 0 1-7.998 7.998z" fill=""></path>
+                                    <path d="M158.804 32.104H24.098a7.994 7.994 0 0 1-7.998-7.998c0-4.422 3.576-8 7.998-8h134.708a7.994 7.994 0 0 1 7.998 8 7.998 7.998 0 0 1-8 7.998z" fill=""></path>
+                                    <path d="M24.098 64.096C10.866 64.096 0.102 53.332 0.102 40.102c0-13.232 10.764-23.996 23.996-23.996a7.994 7.994 0 0 1 7.998 8 7.994 7.994 0 0 1-7.998 7.998 8.002 8.002 0 0 0-7.998 7.998 8.004 8.004 0 0 0 7.998 7.998 7.994 7.994 0 0 1 7.998 7.998 7.994 7.994 0 0 1-7.998 7.998zM951.904 368.034H301.508a7.994 7.994 0 0 1-7.998-7.998 7.994 7.994 0 0 1 7.998-7.998h650.396c4.422 0 8 3.576 8 7.998a7.994 7.994 0 0 1-8 7.998zM919.912 480.01H349.498c-4.42 0-7.998-3.576-7.998-7.998s3.578-7.998 7.998-7.998h570.414c4.422 0 7.998 3.576 7.998 7.998s-3.576 7.998-7.998 7.998zM887.918 591.988H381.492a7.994 7.994 0 0 1-7.998-8 7.994 7.994 0 0 1 7.998-7.998h506.426a7.994 7.994 0 0 1 7.998 7.998c0 4.422-3.576 8-7.998 8zM296.034 815.942a7.9 7.9 0 0 1-3.468-0.796 7.982 7.982 0 0 1-3.724-10.67l47.35-98.184c1.912-3.966 6.694-5.624 10.678-3.732a8.004 8.004 0 0 1 3.724 10.684l-47.35 98.184a7.986 7.986 0 0 1-7.21 4.514zM264.36 815.942a7.89 7.89 0 0 1-3.466-0.796 7.98 7.98 0 0 1-3.726-10.67l47.35-98.184c1.914-3.966 6.694-5.624 10.678-3.732a8.006 8.006 0 0 1 3.726 10.684l-47.35 98.184a7.988 7.988 0 0 1-7.212 4.514zM919.912 879.928h-575.88a7.994 7.994 0 0 1-7.998-7.998c0-4.422 3.576-8 7.998-8h575.88a7.994 7.994 0 0 1 7.998 8 7.994 7.994 0 0 1-7.998 7.998zM919.912 847.934h-575.88a7.992 7.992 0 0 1-7.998-7.998 7.994 7.994 0 0 1 7.998-7.998h575.88a7.994 7.994 0 0 1 7.998 7.998 7.992 7.992 0 0 1-7.998 7.998z" fill=""></path>
+                                    <path d="M344.032 879.928c-48.514 0-87.982-32.292-87.982-71.986a7.994 7.994 0 0 1 7.998-7.998 7.994 7.994 0 0 1 7.998 7.998c0 30.87 32.292 55.988 71.986 55.988a7.994 7.994 0 0 1 7.998 8 7.994 7.994 0 0 1-7.998 7.998z" fill=""></path>
+                                    <path d="M344.032 847.934c-26.432 0-55.988-17.106-55.988-39.992a7.994 7.994 0 0 1 7.998-7.998 7.994 7.994 0 0 1 7.998 7.998c0 11.67 20.558 23.996 39.992 23.996a7.994 7.994 0 0 1 7.998 7.998 7.994 7.994 0 0 1-7.998 7.998zM919.912 879.928a7.994 7.994 0 0 1-7.998-7.998c0-4.422 3.576-8 7.998-8a8 8 0 0 0 7.998-7.996c0-4.406-3.592-8-7.998-8a7.992 7.992 0 0 1-7.998-7.998 7.994 7.994 0 0 1 7.998-7.998c13.23 0 23.994 10.764 23.994 23.996 0 13.23-10.764 23.994-23.994 23.994zM855.926 623.98a7.994 7.994 0 0 1-7.998-7.998v-287.94a7.994 7.994 0 0 1 7.998-7.998 7.994 7.994 0 0 1 7.998 7.998v287.942a7.994 7.994 0 0 1-7.998 7.996zM743.948 623.98a7.992 7.992 0 0 1-7.996-7.998v-287.94a7.992 7.992 0 0 1 7.996-7.998c4.422 0 8 3.578 8 7.998v287.942a7.994 7.994 0 0 1-8 7.996zM631.97 623.98a7.994 7.994 0 0 1-7.998-7.998v-287.94a7.994 7.994 0 0 1 7.998-7.998c4.422 0 8 3.578 8 7.998v287.942a7.994 7.994 0 0 1-8 7.996zM519.994 623.98a7.994 7.994 0 0 1-7.998-7.998v-287.94a7.994 7.994 0 0 1 7.998-7.998c4.422 0 8 3.578 8 7.998v287.942a7.994 7.994 0 0 1-8 7.996zM408.018 623.98a7.994 7.994 0 0 1-7.998-7.998v-287.94a7.994 7.994 0 0 1 7.998-7.998 7.994 7.994 0 0 1 7.998 7.998v287.942a7.992 7.992 0 0 1-7.998 7.996zM400.02 1007.9c-35.282 0-63.986-28.698-63.986-63.986 0-6.216 0.89-12.374 2.654-18.278a8 8 0 0 1 9.944-5.376 7.978 7.978 0 0 1 5.382 9.938 48.29 48.29 0 0 0-1.984 13.714c0 26.462 21.528 47.99 47.99 47.99s47.99-21.528 47.99-47.99c0-4.672-0.672-9.28-1.984-13.714a7.978 7.978 0 0 1 5.38-9.938 7.972 7.972 0 0 1 9.944 5.376 63.764 63.764 0 0 1 2.656 18.278c0 35.29-28.706 63.986-63.986 63.986z" fill=""></path>
+                                    <path d="M400.02 967.91c-17.988 0-35.804-42.118-47.576-77.454a7.988 7.988 0 0 1 5.052-10.108 7.968 7.968 0 0 1 10.116 5.044c11.022 33.056 26.442 64.176 32.986 66.596 5.388-2.42 20.808-33.54 31.828-66.596a7.968 7.968 0 0 1 10.116-5.044 7.984 7.984 0 0 1 5.054 10.108c-11.772 35.336-29.588 77.454-47.576 77.454zM815.934 1007.9c-35.274 0-63.986-28.698-63.986-63.986 0-6.232 0.906-12.388 2.656-18.292a8.026 8.026 0 0 1 9.964-5.36 8.024 8.024 0 0 1 5.376 9.954c-1.328 4.42-2 9.028-2 13.7 0 26.462 21.528 47.99 47.99 47.99s47.99-21.528 47.99-47.99c0-4.672-0.656-9.28-1.984-13.714a8.032 8.032 0 0 1 5.39-9.954 8.006 8.006 0 0 1 9.95 5.406 64.284 64.284 0 0 1 2.64 18.262c0 35.288-28.712 63.984-63.986 63.984z" fill=""></path><path d="M815.934 967.91c-17.996 0-35.804-42.118-47.584-77.454a8 8 0 0 1 5.062-10.108 7.988 7.988 0 0 1 10.122 5.044c11.014 33.056 26.434 64.176 32.978 66.596 5.388-2.42 20.806-33.54 31.822-66.596a7.982 7.982 0 0 1 10.122-5.044 7.994 7.994 0 0 1 5.062 10.108c-11.78 35.336-29.588 77.454-47.584 77.454z" fill=""></path></g></svg>
+        </span>
+        <p className="text-xl text-gray-500">Your cart is empty</p>
         <button
-          onClick={() => router.push("/dashboard")}
-          className="bg-blue-400 mb-4 px-4 py-2 border rounded hover:bg-blue-400 text-white"
+          onClick={() => router.push("/product")}
+          className="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600"
         >
-          Back 
+          search Product
         </button>
+      </div>
+    );
+  }
 
-        <h2 className="text-2xl font-bold mb-4">Your Cart</h2>
+  return (
+    <div className="min-h-screen bg-gray-50 pb-24 px-4 py-6">
+      <div className="max-w-3xl mx-auto">
+     
+        <div className="flex items-center gap-4 mb-6">
+          <button
+            onClick={() => router.push("/product")}
+            className="bg-blue-400 text-white px-4 py-2 rounded-lg hover:bg-blue-500 text-sm"
+          >
+            ← Back
+          </button>
+          <h1 className="text-2xl font-bold text-gray-800">
+            Your Cart ({cartItems.length} {cartItems.length === 1 ? "item" : "items"})
+          </h1>
+        </div>
 
-        {cartItems.length === 0 ? (
+      
+        <div className="flex flex-col gap-4">
+          {cartItems.map((item) => (
+            <div
+              key={item.id}
+              className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4"
+            >
+          
+              <img
+                src={item.image}
+                alt={item.name}
+                className="w-24 h-24 object-contain rounded-lg bg-gray-50"
+              />
 
-          <div className="text-center text-gray-500 mt-10 ">
-            No items in the Cart
+              <div className="flex-grow">
+                <h3 className="font-semibold text-gray-800">
+                  {item.name.length > 40
+                    ? `${item.name.slice(0, 40)}...`
+                    : item.name}
+                </h3>
+                <p className="text-green-600 font-bold">${item.price}</p>
+                <p className="text-gray-500 text-sm">
+                  Subtotal: ${(item.price * item.quantity).toFixed(2)}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 bg-gray-100 rounded-lg px-2 py-1">
+                <button
+                  onClick={() => updateQuantity(userId, item.id, -1)}
+                  className="w-8 h-8 flex items-center justify-center text-gray-700 hover:bg-gray-200 rounded"
+                >
+                  −
+                </button>
+                <span className="w-6 text-center font-semibold">{item.quantity}</span>
+                <button
+                  onClick={() => addToCart(userId, item)}
+                  className="w-8 h-8 flex items-center justify-center text-gray-700 hover:bg-gray-200 rounded"
+                >
+                  +
+                </button>
+              </div>
+
+              <div className="flex gap-2">
+                <button
+                  onClick={() => handleBuyItem(item)}
+                  className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm"
+                >
+                  Buy
+                </button>
+                <button
+                  onClick={() => removeFromCart(userId, item.id)}
+                  className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm"
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-6 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+          <div className="flex justify-between items-center mb-4">
+            <span className="text-gray-600">Total ({cartItems.length} items):</span>
+            <span className="text-2xl font-bold text-green-600">
+              ${cartTotal.toFixed(2)}
+            </span>
+          </div>
+          <div className="flex gap-3">
+            <button
+              onClick={() => clearCart(userId)}
+              className="flex-1 border border-gray-300 text-gray-600 py-3 rounded-xl hover:bg-gray-50"
+            >
+              Clear Cart
+            </button>
+            <button
+              onClick={()=>handleBuyAll}
+              className="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-3 rounded-xl font-semibold"
+            >
+              Buy All — ${cartTotal.toFixed(2)}
+            </button>
           </div>
 
-        ) : (
-          <>
 
-            <div className="space-y-4">
-              {cartItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-evenly bg-white shadow-lg shadow-blue-400 p-4 rounded-lg gap-5"
-                >
-
-                  <div className="flex items-center gap-4">
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="w-20 h-20  rounded"
-                    />
-
-                    <div className='gap-2'>
-
-                      <h3 className="font-semibold">{item.name}</h3>
-                      <p className="text-sm text-gray-500">
-                        ${item.price} x {item.quantity}
-                      </p>
-                    </div>
-                  </div>
-
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() =>
-                        updateQuantity(item)
-                      }
-                      className="px-2 py-1 bg-gray-200 rounded"
-                    >
-                      -
-                    </button>
-
-                    <span>{item.quantity}</span>
-
-                    <button
-                      onClick={() =>
-                        addToCart(item)
-                      }
-                      className="px-2 py-1 bg-gray-200 rounded"
-                    >
-                      +
-                    </button>
-                  </div>
-
-
-                  <button
-                    onClick={() => removeFromCart(item)}
-                    className="bg-red-500 text-white px-6 py-2 rounded hover:bg-red-700"
-                  >
-                    Remove
-                  </button>
-                  <button
-                    onClick={() => handleDelete(item)}
-                    className="bg-blue-500 text-white px-6 py-2 rounded hover:bg-blue-700"
-                  >
-                    Buy
-                  </button>
-                </div>
-
-              ))}
-            </div>
-
-
-            <div className="mt-6 p-4 bg-gray-100 rounded-lg flex justify-between items-center">
-              <h3 className="text-lg font-semibold">
-                Total: ${total.toFixed(2)}
-              </h3>
-<div className="font-bold text-xl">
-                     {session?.user?.name}
-                     
-                </div>
-              <button
-                onClick={handleClear}
-                className="bg-blue-500 text-white px-6 py-2 rounded hover:bg-blue-700"
-              >
-                Buy All
-              </button>
-            </div>
-          </>
-        )}
+          <button
+            onClick={() => router.push("/Order")}
+            className="w-full mt-3 text-center text-blue-500 hover:underline text-sm"
+          >
+            View Order 
+          </button>
+        </div>
       </div>
     </div>
-  </>
   );
-};
+}
 

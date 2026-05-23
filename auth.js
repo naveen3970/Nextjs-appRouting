@@ -1,4 +1,4 @@
-// auth.js
+
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 
@@ -26,14 +26,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         }
         return null;
       }
-      // async authorize(credentials) {
-      // const user=await fetch("http://localhost:3001/user")
-      // const userData=user.json()
-      // if(credentials.email===userData.email && credentials.password===userData.password){
-      //   return { id: userData.id, name: userData.name, email: userData.email };
-      // }
-      // return null
-      // }
 
     }),
   ],
